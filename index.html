@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Suraksha Sathan (सुरक्षा स्थान) | Google Maps AI Hazard Red Zone &amp; Humanoid Relocation System</title>
+  
+  <!-- SEO & SIH Meta Tags -->
+  <meta name="description" content="Suraksha Sathan - Google Maps Enabled Intelligent Identification of Hazard-Based Red Zones, Carrying Capacity Assessment, and Immediate Relocation Needs with VAJRA AI Humanoid (SIH Edition).">
+  <meta name="keywords" content="Suraksha Sathan, Google Maps API, VAJRA Humanoid, SIH 2024, Disaster Management, Red Zone Alert, Carrying Capacity, Safe Sanctuary Relocation, India Hazard History">
+  <meta name="author" content="Suraksha Sathan Innovation Team - SIH">
+
+  <!-- Google Fonts: Inter, Outfit & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <!-- Leaflet Tactical Map CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+
+  <!-- FontAwesome 6 Pro Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Custom Master Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="dark-theme">
+
+  <!-- Radar Canvas Background Effect -->
+  <canvas id="radarSweepCanvas" class="radar-sweep-bg"></canvas>
+
+  <!-- Top Emergency Broadcast Ticker -->
+  <div class="top-broadcast-ticker" id="broadcastTicker">
+    <div class="ticker-badge"><i class="fa-solid fa-satellite-dish fa-spin"></i> SURAKSHA SATHAN DEFENSE GRID</div>
+    <div class="ticker-content" id="tickerText">
+      MONITORING ACTIVE: Google Maps High-Resolution Satellite &amp; Hazard surveillance active. VAJRA AI Humanoid Defense Assistant synchronized with national safe havens.
+    </div>
+    <div class="ticker-time" id="liveClock">--:--:-- --</div>
+  </div>
+
+  <!-- Main Application Layout -->
+  <div class="app-layout">
+    <!-- Left Tactical Command Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand-header">
+        <div class="brand-logo">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span class="radar-ping"></span>
+        </div>
+        <div class="brand-text">
+          <h1>Suraksha <span class="brand-highlight">Sathan</span></h1>
+          <p>सुरक्षा स्थान • GOOGLE MAPS DISASTER AI</p>
+        </div>
+      </div>
+
+      <!-- Humanoid Quick Status Card in Sidebar -->
+      <div class="sidebar-section humanoid-sidebar-banner" id="sidebarHumanoidBanner" onclick="window.app.openHumanoidModal()">
+        <div class="humanoid-mini-avatar">
+          <canvas id="sidebarHumanoidCanvas" width="48" height="48"></canvas>
+          <span class="avatar-online-dot"></span>
+        </div>
+        <div class="humanoid-banner-info">
+          <div class="banner-title"><i class="fa-solid fa-robot text-cyan"></i> VAJRA AI HUMANOID</div>
+          <p class="banner-sub">Status: <span class="text-green font-bold">ACTIVE &amp; MONITORING</span></p>
+        </div>
+        <button class="btn btn-icon btn-sm" title="Open Humanoid Assistant">
+          <i class="fa-solid fa-headset"></i>
+        </button>
+      </div>
+
+      <!-- Google Maps API Key Quick Status Box in Sidebar -->
+      <div class="sidebar-section google-api-sidebar-box" onclick="window.app.openGoogleApiKeyModal()">
+        <div class="section-title">
+          <span><i class="fa-brands fa-google text-cyan"></i> Google Maps Engine</span>
+          <span class="badge badge-green" id="googleApiKeyBadge"><i class="fa-solid fa-circle-check"></i> Connected</span>
+        </div>
+        <div class="google-api-summary-row">
+          <span class="api-label">Layer: <strong id="activeMapLayerName" class="text-highlight">Google Satellite</strong></span>
+          <button class="btn btn-secondary btn-sm" title="Configure Google Maps API Key">
+            <i class="fa-solid fa-key"></i> Key Settings
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Scenario Switcher -->
+      <div class="sidebar-section">
+        <div class="section-title">
+          <span><i class="fa-solid fa-sliders"></i> Active Hazard Scenario</span>
+          <span class="badge scenario-badge" id="activeScenarioBadge">Active: Flash Flood</span>
+        </div>
+        <select id="scenarioSelect" class="styled-select" aria-label="Select Hazard Scenario">
+          <option value="flash_flood" selected>🌊 Uttarakhand Flash Flood &amp; Cloudburst</option>
+          <option value="cyclone">🌀 Odisha Coastal Super Cyclone &amp; Surge</option>
+          <option value="landslide">⛰️ Wayanad Mountain Landslide &amp; Debris</option>
+          <option value="delhi_yamuna">🌊 Delhi Yamuna River Basin Overtopping</option>
+          <option value="urban_flood">🏙️ Mumbai Metro Drainage Collapse</option>
+          <option value="gas_leak">☣️ Industrial Chemical Toxic Plume</option>
+        </select>
+      </div>
+
+      <!-- India City Historic Hazard Chronicles Explorer -->
+      <div class="sidebar-section highlight-sidebar-box">
+        <div class="section-title">
+          <span><i class="fa-solid fa-clock-rotate-left text-cyan"></i> India Hazard History Explorer</span>
+          <span class="badge badge-neutral">Interactive</span>
+        </div>
+        <p class="section-desc">Click any Indian region to inspect past disaster timelines &amp; recent year hazard chronicles:</p>
+        <div class="city-chips-grid">
+          <button class="city-chip" onclick="window.app.showCityHistory('delhi')">📍 Delhi (Yamuna)</button>
+          <button class="city-chip" onclick="window.app.showCityHistory('uttarakhand')">📍 Uttarakhand</button>
+          <button class="city-chip" onclick="window.app.showCityHistory('wayanad')">📍 Wayanad</button>
+          <button class="city-chip" onclick="window.app.showCityHistory('odisha')">📍 Odisha Coast</button>
+          <button class="city-chip" onclick="window.app.showCityHistory('mumbai')">📍 Mumbai</button>
+          <button class="city-chip" onclick="window.app.showCityHistory('joshimath')">📍 Joshimath</button>
+          <button class="city-chip" onclick="window.app.showCityHistory('assam')">📍 Assam</button>
+          <button class="city-chip" onclick="window.app.showCityHistory('himachal')">📍 Himachal</button>
+        </div>
+      </div>
+
+      <!-- Interactive Location / Habitation Inspector -->
+      <div class="sidebar-section">
+        <div class="section-title">
+          <span><i class="fa-solid fa-location-crosshairs"></i> Assess Habitation / Location</span>
+        </div>
+        <div class="location-picker-group">
+          <select id="habitationSelect" class="styled-select" aria-label="Select Habitation to inspect">
+            <option value="">-- Choose Habitation to Test --</option>
+          </select>
+          <div class="btn-grid">
+            <button id="btnAssessPin" class="btn btn-primary" title="Assess currently clicked map location">
+              <i class="fa-solid fa-crosshairs"></i> Assess Pin
+            </button>
+            <button id="btnLiveGps" class="btn btn-secondary" title="Use my browser GPS">
+              <i class="fa-solid fa-location-arrow fa-fade"></i> Scan My GPS
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Hazard Zone Reference Legend -->
+      <div class="sidebar-section">
+        <div class="section-title">
+          <span><i class="fa-solid fa-layer-group"></i> 4-Tier Hazard Risk Stratification</span>
+        </div>
+        <div class="zone-legend-grid">
+          <div class="zone-card zone-red" id="cardRedZone" onclick="window.app.filterZoneView('RED')">
+            <div class="zone-card-header">
+              <span class="zone-dot dot-red"></span>
+              <strong>RED ZONE (100% Imminent)</strong>
+            </div>
+            <p>100% Disaster Strike Probability. Immediate mandatory relocation required.</p>
+            <div class="zone-stat"><i class="fa-solid fa-triangle-exclamation"></i> Mandatory Relocation</div>
+          </div>
+
+          <div class="zone-card zone-orange" id="cardOrangeZone" onclick="window.app.filterZoneView('ORANGE')">
+            <div class="zone-card-header">
+              <span class="zone-dot dot-orange"></span>
+              <strong>ORANGE ZONE (75–99%)</strong>
+            </div>
+            <p>Severe hazard buffer. High alert; prioritize elderly and infant evacuation.</p>
+            <div class="zone-stat"><i class="fa-solid fa-bell"></i> High Preparedness</div>
+          </div>
+
+          <div class="zone-card zone-yellow" id="cardYellowZone" onclick="window.app.filterZoneView('YELLOW')">
+            <div class="zone-card-header">
+              <span class="zone-dot dot-yellow"></span>
+              <strong>YELLOW ZONE (50–74%)</strong>
+            </div>
+            <p>Moderate advisory alert (50% &le; x &lt; 100%). Monitor updates and store kits.</p>
+            <div class="zone-stat"><i class="fa-solid fa-circle-info"></i> Advisory Alert</div>
+          </div>
+
+          <div class="zone-card zone-green" id="cardGreenZone" onclick="window.app.filterZoneView('GREEN')">
+            <div class="zone-card-header">
+              <span class="zone-dot dot-green"></span>
+              <strong>GREEN ZONE (&lt;20% Safe)</strong>
+            </div>
+            <p>Zero/minimal hazard (normal conditions/light rain). Designated Safe Sanctuary.</p>
+            <div class="zone-stat"><i class="fa-solid fa-shield-heart"></i> Safe Sanctuary</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SIH Code Inspector & Project Export -->
+      <div class="sidebar-section">
+        <div class="section-title">
+          <span><i class="fa-solid fa-laptop-code text-purple"></i> SIH Judge Panel</span>
+        </div>
+        <div class="btn-grid">
+          <button id="btnInspectCode" class="btn btn-purple btn-sm">
+            <i class="fa-solid fa-code"></i> Inspect Code
+          </button>
+          <button id="btnExportProject" class="btn btn-secondary btn-sm">
+            <i class="fa-solid fa-download"></i> Export Bundle
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Action Shortcuts -->
+      <div class="sidebar-footer">
+        <button id="btnMassAlert" class="btn btn-danger-glow btn-block" title="Simulate Mass Emergency Broadcast to all Red Zones">
+          <i class="fa-solid fa-bullhorn fa-shake"></i> Broadcast Red Alert Now
+        </button>
+        <div class="audio-control-row">
+          <button id="btnAudioToggle" class="btn btn-icon" title="Toggle Audio Siren Sound">
+            <i class="fa-solid fa-volume-high" id="audioIcon"></i>
+          </button>
+          <button id="btnVoiceToggle" class="btn btn-icon" title="Toggle Emergency Speech Voice">
+            <i class="fa-solid fa-comment-dots" id="voiceIcon"></i>
+          </button>
+          <span class="audio-label" id="audioStatusText">Siren &amp; Voice Broadcast: ON</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Center Viewport -->
+    <main class="main-content">
+      <!-- Tactical Top Action Bar -->
+      <header class="top-action-bar">
+        <div class="action-left">
+          <button id="sidebarToggleBtn" class="btn btn-icon toggle-sidebar-btn" aria-label="Toggle Navigation Panel">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="current-hazard-indicator">
+            <span class="hazard-icon-bubble" id="topHazardIcon"><i class="fa-solid fa-cloud-bolt"></i></span>
+            <div class="hazard-meta">
+              <div class="hazard-name" id="topHazardName">Flash Flood &amp; Cloudburst Surge</div>
+              <div class="hazard-sub" id="topHazardRegion">Sector: Garhwal Valley, Uttarakhand (Zone Lat 30.3165°N, 78.0322°E)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Tabs for View Toggle -->
+        <div class="action-center view-tab-group">
+          <button class="view-tab active" data-tab="map-tab" id="tabMapBtn">
+            <i class="fa-solid fa-map-location-dot"></i> Tactical Map
+          </button>
+          <button class="view-tab" data-tab="history-tab" id="tabHistoryBtn">
+            <i class="fa-solid fa-monument"></i> India Hazard History (<span id="historyCountBadge">8 Hubs</span>)
+          </button>
+          <button class="view-tab" data-tab="capacity-tab" id="tabCapacityBtn">
+            <i class="fa-solid fa-hospital-user"></i> Carrying Capacity (<span id="shelterCountBadge">3</span>)
+          </button>
+          <button class="view-tab" data-tab="relocation-tab" id="tabRelocationBtn">
+            <i class="fa-solid fa-person-walking-arrow-right"></i> Relocation Queue (<span id="evacueeCountBadge">4,850</span>)
+          </button>
+        </div>
+
+        <!-- Right Quick Actions -->
+        <div class="action-right">
+          <button id="btnGoogleApiKeyTop" class="btn btn-secondary btn-sm" title="Configure Google Maps API Key">
+            <i class="fa-brands fa-google text-cyan"></i> Google API
+          </button>
+          <button id="btnOpenHumanoidTop" class="btn btn-purple btn-sm" title="Open VAJRA Humanoid AI Assistant">
+            <i class="fa-solid fa-robot"></i> VAJRA AI
+          </button>
+          <button id="btnQuickPromptGps" class="btn btn-primary btn-sm" title="Request Live GPS Scanning">
+            <i class="fa-solid fa-crosshairs"></i> My Location
+          </button>
+          <button id="btnSimulateStep" class="btn btn-secondary btn-sm" title="Advance disaster progression timeline">
+            <i class="fa-solid fa-forward-step"></i> Next Step
+          </button>
+          <button id="btnResetView" class="btn btn-secondary btn-sm" title="Reset Map View">
+            <i class="fa-solid fa-arrows-rotate"></i> Reset
+          </button>
+          <button id="btnSosDirect" class="btn btn-danger btn-sm" title="Instant SOS from pin">
+            <i class="fa-solid fa-triangle-exclamation"></i> SOS TEST
+          </button>
+        </div>
+      </header>
+
+      <!-- Dynamic Views Container -->
+      <div class="view-viewport">
+        <!-- ================================================================= -->
+        <!-- VIEW 1: Interactive Tactical Map View                             -->
+        <!-- ================================================================= -->
+        <section class="tab-pane active" id="map-tab">
+          <div class="map-wrapper">
+            <div id="tacticalMap" class="tactical-map" role="region" aria-label="Suraksha Sathan Tactical Hazard Map"></div>
+            
+            <!-- Floating Humanoid Hologram Avatar HUD (Bottom Right of Map) -->
+            <div class="humanoid-floating-hud" id="humanoidHudWidget" onclick="window.app.openHumanoidModal()">
+              <div class="humanoid-hud-ring">
+                <canvas id="hudHumanoidCanvas" width="70" height="70"></canvas>
+                <div class="humanoid-pulse-beacon"></div>
+              </div>
+              <div class="humanoid-speech-bubble" id="humanoidSpeechBubble">
+                <div class="bubble-tag"><i class="fa-solid fa-robot"></i> VAJRA AI ASSISTANT</div>
+                <div class="bubble-text" id="humanoidBubbleText">"Tap me to activate AI voice guidance &amp; safe haven routing."</div>
+              </div>
+            </div>
+
+            <!-- Map Floating HUD Overlay -->
+            <div class="map-floating-hud">
+              <!-- Pin Inspector Card -->
+              <div class="hud-card location-inspector-card" id="hudInspectorCard">
+                <div class="hud-card-header">
+                  <span class="hud-title"><i class="fa-solid fa-crosshairs"></i> Target Assessment</span>
+                  <span class="hud-badge badge-neutral" id="hudZoneBadge">Click Map to Inspect</span>
+                </div>
+                <div class="hud-body">
+                  <div class="hud-stat-row">
+                    <span class="stat-label">Location Name:</span>
+                    <span class="stat-val" id="hudLocName">--</span>
+                  </div>
+                  <div class="hud-stat-row">
+                    <span class="stat-label">Coordinates:</span>
+                    <span class="stat-val font-mono" id="hudLocCoords">--° N, --° E</span>
+                  </div>
+                  <div class="hud-stat-row">
+                    <span class="stat-label">Hazard Probability:</span>
+                    <span class="stat-val font-bold" id="hudLocProb">--%</span>
+                  </div>
+                  <div class="hud-stat-row">
+                    <span class="stat-label">Nearest Safe Haven:</span>
+                    <span class="stat-val text-green" id="hudNearestSafeHaven">--</span>
+                  </div>
+                  <div class="hud-actions-row">
+                    <button id="btnTriggerAlertFromHud" class="btn btn-danger btn-sm" style="display:none;">
+                      <i class="fa-solid fa-triangle-exclamation"></i> View Red Alert Modal
+                    </button>
+                    <button id="btnNavigateFromHud" class="btn btn-success btn-sm" style="display:none;">
+                      <i class="fa-solid fa-route"></i> Calculate Safe Route
+                    </button>
+                    <button id="btnViewHistoryFromHud" class="btn btn-secondary btn-sm" style="display:none;">
+                      <i class="fa-solid fa-clock-rotate-left"></i> View Disaster History
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Google Map Base Layer Switcher -->
+              <div class="hud-card map-controls-hud">
+                <div class="map-controls-title"><i class="fa-brands fa-google text-cyan"></i> Map Imagery</div>
+                <div class="layer-toggle-btn-group" id="googleLayerBtnGroup">
+                  <button class="btn-toggle-chip active" data-map-layer="google_satellite" title="Google High-Resolution Aerial Satellite">
+                    <i class="fa-solid fa-satellite"></i> Google Satellite
+                  </button>
+                  <button class="btn-toggle-chip" data-map-layer="google_hybrid" title="Google Satellite with Road Overlays">
+                    <i class="fa-solid fa-layer-group"></i> Google Hybrid
+                  </button>
+                  <button class="btn-toggle-chip" data-map-layer="google_terrain" title="Google Topographic & Mountain Elevation Terrain">
+                    <i class="fa-solid fa-mountain"></i> Google Terrain
+                  </button>
+                  <button class="btn-toggle-chip" data-map-layer="carto_dark" title="Tactical Cyber Dark Cartography">
+                    <i class="fa-solid fa-moon"></i> Tactical Dark
+                  </button>
+                </div>
+              </div>
+
+              <!-- Map Hazard Overlay Toggles -->
+              <div class="hud-card map-controls-hud">
+                <div class="map-controls-title"><i class="fa-solid fa-eye text-cyan"></i> Hazard Layers</div>
+                <div class="layer-toggle-btn-group">
+                  <button id="btnToggleZones" class="btn-toggle-chip active" title="Toggle Hazard Zones">
+                    <i class="fa-solid fa-draw-polygon"></i> Risk Zones
+                  </button>
+                  <button id="btnToggleShelters" class="btn-toggle-chip active" title="Toggle Safe Havens">
+                    <i class="fa-solid fa-person-shelter"></i> Safe Shelters
+                  </button>
+                  <button id="btnToggleVillages" class="btn-toggle-chip active" title="Toggle Vulnerable Villages">
+                    <i class="fa-solid fa-house-chimney-crack"></i> Habitations
+                  </button>
+                  <button id="btnToggleRoute" class="btn-toggle-chip active" title="Toggle Active Evacuation Corridor">
+                    <i class="fa-solid fa-route"></i> Evac Corridor
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Route Details Floating Bottom Drawer -->
+            <div class="evacuation-route-drawer" id="routeDrawer">
+              <div class="drawer-handle" id="drawerHandle">
+                <div class="handle-bar"></div>
+                <div class="drawer-header-content">
+                  <div class="drawer-title">
+                    <i class="fa-solid fa-route text-green"></i>
+                    <span>Optimal Evacuation Route: <strong id="routeOriginName">Origin</strong> &rarr; <strong id="routeDestName">Safe Sanctuary</strong></span>
+                  </div>
+                  <div class="drawer-metrics">
+                    <span class="metric-pill"><i class="fa-solid fa-road"></i> <span id="routeDistanceVal">4.2 km</span></span>
+                    <span class="metric-pill"><i class="fa-solid fa-person-walking"></i> Walk: <span id="routeWalkEta">52 min</span></span>
+                    <span class="metric-pill"><i class="fa-solid fa-truck-medical"></i> Vehicle: <span id="routeDriveEta">14 min</span></span>
+                    <span class="metric-pill bg-green-pill"><i class="fa-solid fa-shield-check"></i> 100% Hazard-Free Corridor</span>
+                  </div>
+                  <button class="btn btn-icon btn-sm" id="btnCloseRouteDrawer" title="Close Route Bar">
+                    <i class="fa-solid fa-xmark"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="drawer-expanded-body" id="drawerBody">
+                <div class="route-step-list" id="routeStepsList">
+                  <!-- Generated dynamically in script.js -->
+                </div>
+                <div class="shelter-arrival-card" id="drawerShelterSummary">
+                  <!-- Shelter Arrival summary dynamically populated -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- VIEW 2: INDIA HISTORIC HAZARD CHRONICLES                          -->
+        <!-- ================================================================= -->
+        <section class="tab-pane" id="history-tab">
+          <div class="history-dashboard-layout">
+            <div class="history-header-banner">
+              <div class="banner-text">
+                <h2><i class="fa-solid fa-monument text-cyan"></i> India Disaster Chronicles &amp; Historical Hazard Intelligence</h2>
+                <p>Comprehensive historical hazard archives across Indian regions: Inspect previous floods, cloudbursts, landslides, cyclones, and industrial emergencies to predict future red-zone vulnerabilities.</p>
+              </div>
+              <div class="search-box">
+                <input type="text" id="citySearchInput" class="styled-input" placeholder="Search Indian city or state (e.g., Delhi, Wayanad, Uttarakhand)..." aria-label="Search city disaster history">
+              </div>
+            </div>
+
+            <!-- Indian Cities Interactive Grid -->
+            <div class="history-cards-grid" id="historyCardsGrid">
+              <!-- Dynamically rendered cards -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- VIEW 3: CARRYING CAPACITY ASSESSMENT HUB                         -->
+        <!-- ================================================================= -->
+        <section class="tab-pane" id="capacity-tab">
+          <div class="capacity-dashboard-layout">
+            <div class="capacity-header-banner">
+              <div class="banner-text">
+                <h2><i class="fa-solid fa-chart-pie"></i> Safe Sanctuary Carrying Capacity &amp; Resource Assessment</h2>
+                <p>Audited carrying capacity, live bed occupancy, critical life-support resources, and intelligent overflow load-balancing.</p>
+              </div>
+              <div class="capacity-overall-kpis">
+                <div class="kpi-box">
+                  <span class="kpi-num" id="totalCapacityKPI">12,500</span>
+                  <span class="kpi-label">Total Haven Capacity</span>
+                </div>
+                <div class="kpi-box">
+                  <span class="kpi-num text-orange" id="occupiedCapacityKPI">6,420</span>
+                  <span class="kpi-label">Currently Occupied</span>
+                </div>
+                <div class="kpi-box">
+                  <span class="kpi-num text-green" id="availableCapacityKPI">6,080</span>
+                  <span class="kpi-label">Available Beds</span>
+                </div>
+                <div class="kpi-box">
+                  <span class="kpi-num text-cyan" id="utilizationRateKPI">51.4%</span>
+                  <span class="kpi-label">Network Load Rate</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Shelter Capacity Cards Grid -->
+            <div class="shelters-grid" id="sheltersGrid">
+              <!-- Dynamically rendered in script.js -->
+            </div>
+
+            <!-- Overflow & Load Balancing Protocol Info -->
+            <div class="overflow-protocol-box">
+              <div class="protocol-icon"><i class="fa-solid fa-arrows-split-up-and-left"></i></div>
+              <div class="protocol-content">
+                <h4>Automated Dynamic Load-Balancing &amp; Spillover Protection</h4>
+                <p>If any primary Green Sanctuary reaches <strong class="text-orange">&ge; 90% carrying capacity</strong>, incoming evacuation convoys and walking evacuees are automatically routed to the next closest designated Green Zone sanctuary with verified surplus capacity.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- VIEW 4: VULNERABLE HABITATIONS & RELOCATION QUEUE                -->
+        <!-- ================================================================= -->
+        <section class="tab-pane" id="relocation-tab">
+          <div class="relocation-dashboard-layout">
+            <div class="relocation-header-banner">
+              <div>
+                <h2><i class="fa-solid fa-people-roof"></i> Vulnerable Habitations Registry &amp; Relocation Dispatch</h2>
+                <p>Real-time population triage, risk level monitoring, priority score calculation, and transport deployment.</p>
+              </div>
+              <div class="relocation-controls">
+                <button id="btnDispatchAll" class="btn btn-primary">
+                  <i class="fa-solid fa-truck-moving"></i> Dispatch Evacuation Fleet
+                </button>
+              </div>
+            </div>
+
+            <!-- Habitations Table -->
+            <div class="table-container">
+              <table class="styled-table" id="habitationsTable">
+                <thead>
+                  <tr>
+                    <th>Habitation / Village</th>
+                    <th>Risk Zone</th>
+                    <th>Hazard Probability</th>
+                    <th>Population</th>
+                    <th>Vulnerability Level</th>
+                    <th>Assigned Safe Haven</th>
+                    <th>Distance &amp; ETA</th>
+                    <th>Relocation Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="habitationsTableBody">
+                  <!-- Dynamically rendered in script.js -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- CRITICAL: EMERGENCY RED ALERT POP-UP NOTIFICATION MODAL                  -->
+  <!-- ========================================================================= -->
+  <div class="modal-overlay" id="redAlertModal" role="dialog" aria-modal="true" aria-labelledby="alertModalHeading">
+    <div class="red-alert-card">
+      <!-- Animated Pulsing Beacon Header -->
+      <div class="alert-modal-banner">
+        <div class="siren-light"></div>
+        <div class="banner-title-area">
+          <div class="emergency-code">
+            <span class="pulse-ring"></span>
+            <i class="fa-solid fa-triangle-exclamation"></i> SURAKSHA SATHAN EMERGENCY BROADCAST
+          </div>
+          <h2 id="alertModalHeading">RED ZONE HAZARD ALERT DETECTED</h2>
+        </div>
+        <button class="modal-close-btn" id="btnCloseRedAlert" aria-label="Dismiss Alert Window">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body Content -->
+      <div class="alert-modal-content">
+        <!-- Humanoid Emergency Callout Box -->
+        <div class="humanoid-alert-header">
+          <div class="humanoid-avatar-small">
+            <canvas id="alertHumanoidCanvas" width="56" height="56"></canvas>
+          </div>
+          <div class="humanoid-alert-speech">
+            <div class="speech-title"><i class="fa-solid fa-robot text-cyan"></i> VAJRA AI DISASTER DEFENSE DIRECTIVE</div>
+            <p id="modalHumanoidVoiceText">"Critical hazard alert active at your GPS coordinates. I have locked your coordinates and calculated a 100% hazard-free relocation corridor. Evacuate immediately."</p>
+          </div>
+        </div>
+
+        <!-- Critical Callout Box -->
+        <div class="threat-callout-box">
+          <div class="threat-probability-badge">
+            <span class="threat-percent" id="modalHazardProb">100%</span>
+            <span class="threat-label">IMMINENT DISASTER PROBABILITY</span>
+          </div>
+          <div class="threat-callout-text">
+            <h3 id="modalDisasterType">Severe Flash Flood &amp; Torrential Cloudburst Surge</h3>
+            <p id="modalDirectAction">You are located in an active <strong>RED ZONE</strong>. Catastrophic threat detected. You MUST isolate and relocate immediately to the designated safe sanctuary.</p>
+          </div>
+        </div>
+
+        <!-- Comprehensive Details Grid as Requested by User -->
+        <div class="alert-specs-grid">
+          <!-- 1. Full Date, Month, Year & Time -->
+          <div class="spec-card">
+            <div class="spec-icon"><i class="fa-solid fa-calendar-days"></i></div>
+            <div class="spec-details">
+              <div class="spec-label">Alert Date &amp; Year</div>
+              <div class="spec-value" id="modalFullDate">Saturday, 12 September 2026</div>
+            </div>
+          </div>
+
+          <div class="spec-card">
+            <div class="spec-icon"><i class="fa-solid fa-clock"></i></div>
+            <div class="spec-details">
+              <div class="spec-label">Detection Timestamp</div>
+              <div class="spec-value" id="modalFullTime">10:45:00 AM IST</div>
+            </div>
+          </div>
+
+          <!-- 2. Location Coordinates -->
+          <div class="spec-card">
+            <div class="spec-icon"><i class="fa-solid fa-location-dot"></i></div>
+            <div class="spec-details">
+              <div class="spec-label">Current GPS Coordinates</div>
+              <div class="spec-value font-mono" id="modalCoordinates">30.3165° N, 78.0322° E</div>
+            </div>
+          </div>
+
+          <!-- 3. Habitation / Location Name -->
+          <div class="spec-card">
+            <div class="spec-icon"><i class="fa-solid fa-map-pin"></i></div>
+            <div class="spec-details">
+              <div class="spec-label">Identified Location / Sector</div>
+              <div class="spec-value" id="modalLocationSector">Alaknanda Lowland Habitation, Sector 4</div>
+            </div>
+          </div>
+
+          <!-- 4. Mandatory Isolation / Relocation Duration -->
+          <div class="spec-card full-width-spec highlight-spec">
+            <div class="spec-icon text-amber"><i class="fa-solid fa-hourglass-half"></i></div>
+            <div class="spec-details">
+              <div class="spec-label">Required Isolation &amp; Sanctuary Duration</div>
+              <div class="spec-value text-amber" id="modalIsolationDuration">
+                <strong>4 Days</strong> (From 12 Sept 2026 to 16 Sept 2026 until Green Zone Clearance)
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Safe Haven Destination Recommendation -->
+        <div class="safe-haven-recommendation-box">
+          <div class="haven-header">
+            <span class="haven-badge"><i class="fa-solid fa-shield-heart"></i> NEAREST SAFEST GREEN SANCTUARY</span>
+            <span class="haven-capacity-pill" id="modalHavenCapacityStatus">Beds Available: 850 / 1,200</span>
+          </div>
+          <div class="haven-info-row">
+            <div class="haven-name-col">
+              <h4 id="modalHavenName">Garhwal Higher Ridge Relief Sanctuary (Safe Green Zone)</h4>
+              <p id="modalHavenAddress">High-elevation reinforced community center with clean drinking water &amp; medical station.</p>
+            </div>
+            <div class="haven-metrics-col">
+              <div class="metric-item">
+                <span class="num" id="modalHavenDistance">3.8 km</span>
+                <span class="lbl">Distance</span>
+              </div>
+              <div class="metric-item">
+                <span class="num text-green" id="modalHavenEta">45 min</span>
+                <span class="lbl">Walking ETA</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Emergency Action Buttons -->
+        <div class="alert-modal-footer">
+          <button id="btnModalViewMaps" class="btn btn-success btn-lg btn-glow">
+            <i class="fa-solid fa-route"></i> VIEW MAPS &amp; SAFE DIRECTIONS
+          </button>
+          <button id="btnModalOpenGoogleMaps" class="btn btn-primary btn-lg">
+            <i class="fa-brands fa-google"></i> Open in Google Maps App
+          </button>
+          <button id="btnModalDownloadPass" class="btn btn-secondary btn-lg">
+            <i class="fa-solid fa-qrcode"></i> Get Offline Pass
+          </button>
+          <button id="btnModalReplayVoice" class="btn btn-secondary btn-lg" title="Replay Emergency Broadcast Audio">
+            <i class="fa-solid fa-bullhorn"></i> Replay Voice
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- GOOGLE MAPS API KEY CONFIGURATION MODAL                                  -->
+  <!-- ========================================================================= -->
+  <div class="modal-overlay" id="googleApiKeyModal" role="dialog" aria-modal="true">
+    <div class="google-api-card">
+      <div class="google-api-header">
+        <div class="google-api-title">
+          <i class="fa-brands fa-google text-cyan"></i>
+          <span>GOOGLE MAPS API &amp; SATELLITE ENGINE SETTINGS</span>
+        </div>
+        <button class="modal-close-btn" id="btnCloseGoogleApiModal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="google-api-body">
+        <div class="api-info-note">
+          <i class="fa-solid fa-circle-info text-cyan"></i>
+          <p>Suraksha Sathan includes pre-configured **Google High-Resolution Satellite &amp; Terrain Imagery**. Enter your custom Google Cloud API Key below to unlock Google Places, Geocoding, and Dynamic JS Map features.</p>
+        </div>
+
+        <div class="form-group">
+          <label for="inputGoogleApiKey" class="form-label">Google Maps JavaScript API Key:</label>
+          <div class="input-with-btn">
+            <input type="password" id="inputGoogleApiKey" class="styled-input font-mono" placeholder="AIzaSy..." value="" />
+            <button class="btn btn-secondary btn-sm" id="btnToggleApiKeyVisibility" title="Toggle Key Visibility">
+              <i class="fa-solid fa-eye" id="keyVisIcon"></i>
+            </button>
+          </div>
+          <span class="field-hint">Your API Key is stored securely in your browser's local storage.</span>
+        </div>
+
+        <div class="preset-layers-section">
+          <div class="preset-label">Google Map Tile Layers Supported:</div>
+          <div class="layers-preview-grid">
+            <div class="layer-pill"><i class="fa-solid fa-satellite text-cyan"></i> Google Satellite (lyrs=s)</div>
+            <div class="layer-pill"><i class="fa-solid fa-layer-group text-purple"></i> Google Hybrid (lyrs=y)</div>
+            <div class="layer-pill"><i class="fa-solid fa-mountain text-green"></i> Google Terrain (lyrs=p)</div>
+            <div class="layer-pill"><i class="fa-solid fa-road text-amber"></i> Google Roadmap (lyrs=m)</div>
+          </div>
+        </div>
+      </div>
+      <div class="google-api-footer">
+        <button class="btn btn-secondary" id="btnResetDefaultKey">Reset to Default Satellite</button>
+        <button class="btn btn-primary" id="btnSaveGoogleApiKey">
+          <i class="fa-solid fa-floppy-disk"></i> Save &amp; Apply Google API Key
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- VAJRA AI HUMANOID DISASTER DEFENSE COMMAND CENTER MODAL                   -->
+  <!-- ========================================================================= -->
+  <div class="modal-overlay" id="humanoidModal" role="dialog" aria-modal="true">
+    <div class="humanoid-dialog-card">
+      <div class="humanoid-dialog-header">
+        <div class="dialog-brand">
+          <span class="pulse-ring"></span>
+          <i class="fa-solid fa-robot text-cyan"></i>
+          <span>VAJRA // AUTONOMOUS AI HUMANOID DISASTER DEFENSE ASSISTANT</span>
+        </div>
+        <button class="modal-close-btn" id="btnCloseHumanoidModal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      
+      <div class="humanoid-dialog-body">
+        <!-- Left: 3D-like Animated Holographic Face & Visualizer -->
+        <div class="humanoid-avatar-stage">
+          <div class="hologram-viewport">
+            <canvas id="mainHumanoidFaceCanvas" width="260" height="260"></canvas>
+            <div class="hologram-scanline"></div>
+          </div>
+          <div class="humanoid-status-metrics">
+            <div class="metric-pill"><i class="fa-brands fa-google text-cyan"></i> Google Maps: Synced</div>
+            <div class="metric-pill"><i class="fa-solid fa-satellite text-green"></i> GPS Telemetry: Lock</div>
+            <div class="metric-pill"><i class="fa-solid fa-shield text-purple"></i> Carrying Capacity: Audited</div>
+          </div>
+          <!-- Audio Waveform Visualizer -->
+          <div class="voice-equalizer-bars" id="voiceEqualizer">
+            <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
+            <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
+            <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
+          </div>
+        </div>
+
+        <!-- Right: Conversational Assistant & Voice Commands -->
+        <div class="humanoid-chat-stage">
+          <div class="chat-messages-scroll" id="humanoidChatMessages">
+            <div class="chat-bubble ai-bubble">
+              <div class="bubble-sender"><i class="fa-solid fa-robot"></i> VAJRA AI (v3.2)</div>
+              <div class="bubble-msg">
+                "Namaste! I am <strong>VAJRA</strong>, your Google Maps enabled Humanoid AI Disaster Defense Assistant. I analyze real-time hazard red zones, safe shelter carrying capacities, and provide immediate life-saving evacuation corridors. How can I protect you right now?"
+              </div>
+            </div>
+          </div>
+
+          <!-- Suggested Quick Voice Commands -->
+          <div class="quick-prompts-row">
+            <button class="prompt-chip" onclick="window.app.askHumanoid('Where is my nearest safe haven?')">
+              🛡️ Nearest Safe Haven?
+            </button>
+            <button class="prompt-chip" onclick="window.app.askHumanoid('Switch map to Google Satellite')">
+              🛰️ Google Satellite Mode
+            </button>
+            <button class="prompt-chip" onclick="window.app.askHumanoid('Am I currently in a Red Zone?')">
+              🚨 Check My Red Zone Risk
+            </button>
+            <button class="prompt-chip" onclick="window.app.askHumanoid('Explain shelter carrying capacity overflow')">
+              🏥 Carrying Capacity Overflow?
+            </button>
+            <button class="prompt-chip" onclick="window.app.askHumanoid('Show Delhi Yamuna flood history')">
+              📍 Delhi Flood History
+            </button>
+          </div>
+
+          <!-- Chat Input Bar -->
+          <div class="humanoid-input-bar">
+            <input type="text" id="humanoidInputText" class="styled-input" placeholder="Ask VAJRA anything about safe havens, evacuation routes, hazard zones..." />
+            <button class="btn btn-primary" id="btnSendHumanoidMsg">
+              <i class="fa-solid fa-paper-plane"></i>
+            </button>
+            <button class="btn btn-secondary" id="btnVoiceListen" title="Speak to VAJRA">
+              <i class="fa-solid fa-microphone" id="micIcon"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- LOCATION ACCESS PROMPT MODAL (ON STARTUP)                                 -->
+  <!-- ========================================================================= -->
+  <div class="modal-overlay" id="locationPromptModal" role="dialog" aria-modal="true">
+    <div class="permission-modal-card">
+      <div class="permission-icon-wrap">
+        <div class="pulsing-radar-ring"></div>
+        <i class="fa-solid fa-satellite-dish fa-3x text-cyan"></i>
+      </div>
+      <h2>Location Permission Required</h2>
+      <p>Suraksha Sathan &amp; VAJRA Humanoid AI require real-time GPS location access to automatically scan for active **Hazard Red Zones**, assess your immediate risk probability, and locate your closest safe sanctuary.</p>
+      <div class="permission-actions">
+        <button class="btn btn-primary btn-lg btn-block" id="btnAllowLocation">
+          <i class="fa-solid fa-location-crosshairs"></i> Allow GPS Location Scan
+        </button>
+        <button class="btn btn-secondary btn-block" id="btnSimulateLocation">
+          <i class="fa-solid fa-map-pin"></i> Use Simulated India Red Zone (Uttarakhand)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- CITY HISTORIC HAZARD CHRONICLES MODAL                                     -->
+  <!-- ========================================================================= -->
+  <div class="modal-overlay" id="cityHistoryModal" role="dialog" aria-modal="true">
+    <div class="city-history-card">
+      <div class="city-history-header">
+        <div class="city-title-group">
+          <h2 id="histCityTitle">📍 Delhi - National Capital Region</h2>
+          <span class="badge badge-red" id="histCityVulnerability">High Flood &amp; Seismic Zone IV</span>
+        </div>
+        <button class="modal-close-btn" id="btnCloseCityHistory"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="city-history-body" id="cityHistoryBody">
+        <!-- Rendered dynamically in script.js -->
+      </div>
+      <div class="city-history-footer">
+        <button class="btn btn-primary" id="btnLoadCityOnMap">
+          <i class="fa-solid fa-map-location-dot"></i> Load Region on Tactical Map
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- SIH JUDGE CODE INSPECTOR MODAL                                            -->
+  <!-- ========================================================================= -->
+  <div class="modal-overlay" id="codeInspectorModal" role="dialog" aria-modal="true">
+    <div class="code-inspector-card">
+      <div class="code-inspector-header">
+        <div class="inspector-title">
+          <i class="fa-solid fa-terminal text-cyan"></i>
+          <span>SURAKSHA SATHAN // SIH RUNNING BACKEND CODE INSPECTOR</span>
+        </div>
+        <button class="modal-close-btn" id="btnCloseCodeInspector"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="code-inspector-tabs">
+        <button class="code-tab active" data-snippet="pip">1. Point-In-Polygon Raycasting</button>
+        <button class="code-tab" data-snippet="capacity">2. Carrying Capacity Load-Balancer</button>
+        <button class="code-tab" data-snippet="routing">3. Haversine &amp; Safe Routing</button>
+        <button class="code-tab" data-snippet="google">4. Google Maps &amp; Satellite Tile Engine</button>
+        <button class="code-tab" data-snippet="broadcast">5. EBS Audio Siren &amp; Speech</button>
+      </div>
+      <div class="code-inspector-body">
+        <pre><code id="codeSnippetContent" class="font-mono">// Loading algorithm...</code></pre>
+      </div>
+      <div class="code-inspector-footer">
+        <span class="code-stat"><i class="fa-solid fa-circle-check text-green"></i> 100% Client-Side Pure JavaScript Execution Engine</span>
+        <button class="btn btn-secondary btn-sm" id="btnCopyCode">
+          <i class="fa-solid fa-copy"></i> Copy Algorithm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- OFFLINE EVACUATION PASS MODAL (QR & SOS DETAILS)                           -->
+  <!-- ========================================================================= -->
+  <div class="modal-overlay" id="evacPassModal" role="dialog" aria-modal="true">
+    <div class="evac-pass-card">
+      <div class="pass-header">
+        <div class="pass-title">
+          <i class="fa-solid fa-id-card-clip"></i> EMERGENCY EVACUATION &amp; RELOCATION PASS
+        </div>
+        <button class="modal-close-btn" id="btnClosePassModal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="pass-body">
+        <div class="pass-qr-box">
+          <div class="qr-placeholder">
+            <i class="fa-solid fa-qrcode fa-5x"></i>
+          </div>
+          <span class="qr-caption">Pass ID: #SURAKSHA-SIH-2026-9921</span>
+        </div>
+        <div class="pass-info-list">
+          <div class="pass-row">
+            <span class="label">Evacuee Location:</span>
+            <span class="val" id="passLocVal">Alaknanda Sector 4</span>
+          </div>
+          <div class="pass-row">
+            <span class="label">Assigned Haven:</span>
+            <span class="val text-green" id="passHavenVal">Garhwal Higher Ridge Sanctuary</span>
+          </div>
+          <div class="pass-row">
+            <span class="label">Isolation Period:</span>
+            <span class="val text-amber" id="passPeriodVal">4 Days (12 Sept - 16 Sept 2026)</span>
+          </div>
+          <div class="pass-row">
+            <span class="label">Priority Clearance:</span>
+            <span class="val badge-red">CRITICAL RED ZONE</span>
+          </div>
+          <div class="pass-row">
+            <span class="label">Emergency Helpline:</span>
+            <span class="val font-mono">112 / 1070 / 1077 (NDRF / SDMA)</span>
+          </div>
+        </div>
+      </div>
+      <div class="pass-footer">
+        <button class="btn btn-primary btn-block" id="btnPrintPassBtn" onclick="window.print()">
+          <i class="fa-solid fa-print"></i> Print / Save Evacuation Pass
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Google Maps JavaScript API (with user configurable key support) -->
+  <script id="googleMapsApiScript" src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&libraries=geometry,places"></script>
+
+  <!-- Leaflet Tactical Map JS Library -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <!-- Application Engine Script -->
+  <!-- Configuration & Static Data -->
+  <script src="js/config/scenarios.js"></script>
+  <script src="js/config/history.js"></script>
+  <script src="js/config/code-archives.js"></script>
+
+  <!-- Core State & Engines -->
+  <script src="js/core/state.js"></script>
+  <script src="js/core/sound-engine.js"></script>
+  <script src="js/core/hazard-engine.js"></script>
+
+  <!-- Feature Controllers & Visuals -->
+  <script src="js/features/humanoid-renderer.js"></script>
+  <script src="js/features/humanoid-ai.js"></script>
+  <script src="js/features/radar-background.js"></script>
+  <script src="js/features/google-maps-controller.js"></script>
+  <script src="js/features/tactical-map-controller.js"></script>
+
+  <!-- UI Controller & App Bootstrap -->
+  <script src="js/ui/ui-controller.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
